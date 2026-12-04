@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "omnimod",
+  "version": "${version}",
+  "name": "Omni Mod",
+  "description": "Transformaciones estilo Omnitrix. Personajes: T-Rex y Jenny.",
+  "authors": ["Tu nombre"],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.omnimod.OmniMod"],
+    "client": ["com.omnimod.client.OmniModClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.9",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
