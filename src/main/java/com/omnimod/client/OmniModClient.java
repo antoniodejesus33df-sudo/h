@@ -17,10 +17,11 @@ import org.lwjgl.glfw.GLFW;
 public class OmniModClient implements ClientModInitializer {
     private static final String CATEGORY = "category.omnimod";
 
-    /** Menu en pantalla (tactil/raton). Por defecto: Shift derecho. */
+    /** Levanta/baja el reloj (igual que G). Por defecto: Shift derecho. */
     public static KeyBinding OPEN_KEY;
-    /** Reloj 3D en el brazo: G levanta/baja, flechas giran el dial, Enter transforma. */
-    private static KeyBinding watchKey, previousKey, nextKey, transformKey;
+    /** Reloj 3D en el brazo: G levanta/baja, flechas giran el dial, Enter transforma (o toca la pantalla). */
+    public static KeyBinding watchKey;
+    private static KeyBinding previousKey, nextKey, transformKey;
 
     private static KeyBinding key(String name, int code) {
         return KeyBindingHelper.registerKeyBinding(new KeyBinding(
@@ -43,11 +44,13 @@ public class OmniModClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(c -> {
             boolean ingame = c.player != null && c.world != null;
             boolean free = ingame && c.currentScreen == null;
-            while (OPEN_KEY.wasPressed()) if (free) c.setScreen(new OmnitrixScreen());
+            while (OPEN_KEY.wasPressed()) if (free) OmnitrixState.toggle();
             while (watchKey.wasPressed()) if (free) OmnitrixState.toggle();
             while (previousKey.wasPressed()) if (free) OmnitrixState.select(-1);
             while (nextKey.wasPressed()) if (free) OmnitrixState.select(1);
             while (transformKey.wasPressed()) if (free) OmnitrixState.confirm();
+            // Al levantar el reloj se abre una capa transparente que solo recibe toques/teclas (se ve el reloj 3D).
+            if (free && OmnitrixState.phase() == OmnitrixState.Phase.RAISE) c.setScreen(new OmnitrixScreen());
             OmnitrixState.tick(c);   // se resetea solo si no hay mundo
             ClientTransforms.tick(c);
         });

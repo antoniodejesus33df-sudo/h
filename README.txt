@@ -3,9 +3,9 @@ OMNI MOD - Fabric 1.21.4 (Java 21)
 Formas: T-Rex, Jenny y skins de alien (Heatblast, Diamondhead, Four Arms, XLR8, Upgrade, Wildmutt).
 
 CONTROLES (editables en Opciones > Controles > Omni Mod)
-- G: levantar/bajar el reloj 3D en tu brazo izquierdo (1ra persona)
+- G o Shift derecho: levantar/bajar el reloj 3D en tu brazo izquierdo (1ra persona)
 - Flechas izq/der: girar el dial.  Enter: presionar el dial y transformarte (HUMANO = volver a normal)
-- Shift derecho: menu en pantalla (sirve con toque/raton)
+- Con el reloj arriba tambien funciona tocar la pantalla: izquierda/derecha = girar, centro = transformar
 
 SERVIDORES
 - Con el mod en el servidor (y Fabric API): todos los que tengan el mod te ven transformado.

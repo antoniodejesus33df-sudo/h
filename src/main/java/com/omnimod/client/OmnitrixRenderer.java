@@ -20,7 +20,7 @@ public final class OmnitrixRenderer {
     private static final int FULL = LightmapTextureManager.MAX_LIGHT_COORDINATE;
 
     // ===== AJUSTES (si el reloj sale en otro lado del brazo, cambia esto en pasos de 90) =====
-    public static float WATCH_YAW_DEG = 0f;
+    public static float WATCH_YAW_DEG = 150f;
     public static float WATCH_CENTER_Y_PX = 9.5f;   // altura del reloj en el antebrazo
     // =========================================================================================
 
@@ -37,11 +37,12 @@ public final class OmnitrixRenderer {
         float s = OmnitrixState.slam.pos;
         m.push();
         // Posicion en pantalla: sube desde abajo, se acerca a la camara y se inclina hacia ti.
-        m.translate(-0.64f + 0.20f * r + OmnitrixState.swayX.pos,
-                -0.6f - 0.9f * (1f - r) + 0.14f * r + OmnitrixState.swayY.pos,
-                -0.72f - 0.12f * r + 0.05f * s);
-        m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-24f * r + 6f * s));
-        m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(14f * r));
+        m.translate(-0.64f + 0.40f * r + OmnitrixState.swayX.pos,
+                -0.6f - 0.9f * (1f - r) + 0.75f * r + OmnitrixState.swayY.pos,
+                -0.72f + 0.05f * s);
+        // Antebrazo levantado hacia arriba y girado: el dial queda mirando hacia tus ojos (calculado con la cadena de matrices).
+        m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-90f * r + 6f * s));
+        m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(40f * r));
         // Misma cadena que el brazo vanilla de 1ra persona (mano izquierda).
         m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-45f));
         m.translate(1.0f, 3.6f, 3.5f);
