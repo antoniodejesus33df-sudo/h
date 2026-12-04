@@ -7,7 +7,7 @@ import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.util.Identifier;
 
-/** Modelo de jugador (brazos slim) con animaciones de biped + pecho y pelo con físicas. */
+/** Modelo de jugador (brazos normales (4 px)) con animaciones de biped + pecho y pelo con físicas. */
 public class JennyModel extends BipedEntityModel<JennyRenderState> {
     public static final EntityModelLayer LAYER = new EntityModelLayer(Identifier.of(OmniMod.MOD_ID, "jenny"), "main");
 
@@ -22,7 +22,7 @@ public class JennyModel extends BipedEntityModel<JennyRenderState> {
     }
 
     public static TexturedModelData getTexturedModelData() {
-        ModelData md = PlayerEntityModel.getTexturedModelData(Dilation.NONE, true);
+        ModelData md = PlayerEntityModel.getTexturedModelData(Dilation.NONE, false);
         ModelPartData root = md.getRoot();
         root.getChild("body").addChild("breasts",
                 ModelPartBuilder.create()
