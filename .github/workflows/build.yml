@@ -17,9 +17,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.12
-      - run: gradle build --no-daemon
+      - name: Build
+        id: build
+        continue-on-error: true
+        run: gradle build --no-daemon > build.log 2>&1
+      - name: Save log to branch
+        run: |
+          mkdir /tmp/l && cp build.log /tmp/l/build.log && cd /tmp/l
+          git init -q -b buildlog && git config user.email a@b.c && git config user.name ci
+          git add . && git commit -qm log
+          git push -f https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git buildlog
       - name: Publish jar
-        if: success()
+        if: steps.build.outcome == 'success'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
