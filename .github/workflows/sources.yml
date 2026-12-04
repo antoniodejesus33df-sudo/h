@@ -1,0 +1,33 @@
+name: sources
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.12
+      - name: Generate sources
+        run: gradle genSources --no-daemon > gen.log 2>&1 || true
+      - name: Dump classes
+        run: |
+          mkdir -p /tmp/d
+          find / -name '*sources.jar' 2>/dev/null | grep -i minecraft > /tmp/d/jars.txt || true
+          J=$(ls -S $(cat /tmp/d/jars.txt) 2>/dev/null | head -1)
+          echo "$J" > /tmp/d/used.txt
+          cd /tmp/d && unzip -o -j "$J" '*/HeldItemRenderer.java' '*/PlayerEntityRenderer.java' '*/ModelPart.java' '*/Mouse.java' '*/GameRenderer.java' '*/PlayerEntityModel.java' '*/SkinTextures.java' '*/ModelPartBuilder.java' '*/LivingEntityRenderer.java' || true
+          tail -30 $GITHUB_WORKSPACE/gen.log > /tmp/d/gen_tail.txt
+      - name: Push dump
+        run: |
+          cd /tmp/d
+          git init -q -b srcdump && git config user.email a@b.c && git config user.name ci
+          git add . && git commit -qm dump
+          git push -f https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git srcdump
