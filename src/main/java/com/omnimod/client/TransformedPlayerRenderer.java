@@ -46,9 +46,10 @@ public final class TransformedPlayerRenderer {
             TS.pitch = s.pitch;
             TS.yawDegrees = s.yawDegrees;
             TS.attackProgress = s.handSwingProgress;
+            TS.holdingItem = !main.isEmpty();
             trex.setAngles(TS);
             trex.render(m, vcp.getBuffer(RenderLayer.getEntityCutoutNoCull(TRexRenderer.TEXTURE)), light, overlay);
-            TRexRenderer.renderMouthItem(trex, main, m, vcp, light);
+            TRexRenderer.renderMouthItem(trex, main, s.mainArm == Arm.LEFT, m, vcp, light);
         } else {
             if (jenny == null) jenny = new JennyModel<>(models.getModelPart(JennyModel.LAYER));
             jenny.setAngles(s);

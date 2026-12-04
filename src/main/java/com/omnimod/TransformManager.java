@@ -12,23 +12,37 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
-/** Estado de transformación de cada jugador (0 = humano, 1 = T-Rex, 2 = Jenny). */
+/** Forma de cada jugador: 0 humano, 1 T-Rex, 2 Jenny, 3..8 skins de alien (solo visual). */
 public final class TransformManager {
-    public static final Map<UUID, Integer> STATE = new HashMap<>();
+    /** Ultimo id valido (debe coincidir con el dial del cliente: OmnitrixState.ALIENS.size() - 1). */
+    public static final int MAX_ID = 8;
+    public static final Map<UUID, Integer> STATE = new ConcurrentHashMap<>();
     private static final Identifier MOD = Identifier.of(OmniMod.MOD_ID, "trex_form");
 
+    /** Cambia la forma y avisa a todos los clientes (opcionalmente sin avisar a {@code skip}). */
     public static void set(ServerPlayerEntity player, int id) {
-        if (id < 0 || id > 2) id = 0;
+        update(player, id, null);
+    }
+
+    /** Al desconectarse: quita su forma y avisa solo a los demas (el que sale ya no puede recibir paquetes). */
+    public static void clear(ServerPlayerEntity player) {
+        update(player, 0, player);
+    }
+
+    private static void update(ServerPlayerEntity player, int id, ServerPlayerEntity skip) {
+        if (id < 0 || id > MAX_ID) id = 0;
         if (id == 0) STATE.remove(player.getUuid()); else STATE.put(player.getUuid(), id);
-        applyAttributes(player, id);
+        if (skip == null) applyAttributes(player, id);
         MinecraftServer server = player.getServer();
-        if (server != null) {
-            TransformS2C pkt = new TransformS2C(player.getUuid(), id);
-            for (ServerPlayerEntity p : PlayerLookup.all(server)) ServerPlayNetworking.send(p, pkt);
+        if (server == null) return;
+        TransformS2C pkt = new TransformS2C(player.getUuid(), id);
+        for (ServerPlayerEntity p : PlayerLookup.all(server)) {
+            if (p == skip) continue;
+            ServerPlayNetworking.send(p, pkt);
         }
     }
 

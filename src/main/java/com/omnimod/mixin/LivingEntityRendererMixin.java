@@ -20,7 +20,7 @@ public class LivingEntityRendererMixin {
         if (state instanceof PlayerEntityRenderState ps) {
             OmniStateAccess a = (OmniStateAccess) ps;
             int id = a.omni$getId();
-            if (id != 0) {
+            if (id == 1 || id == 2) {
                 TransformedPlayerRenderer.render(id, a.omni$phys(), ps, m, v, light);
                 ci.cancel();
             }

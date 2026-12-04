@@ -7,7 +7,8 @@
     "LivingEntityRendererMixin",
     "PlayerEntityRendererMixin",
     "PlayerRenderStateMixin",
-    "HeldItemRendererMixin"
+    "HeldItemRendererMixin",
+    "AbstractClientPlayerEntityMixin"
   ],
   "injectors": { "defaultRequire": 1 }
 }

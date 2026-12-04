@@ -1,9 +1,20 @@
 OMNI MOD - Fabric 1.21.4 (Java 21)
 
-1) Abre la carpeta en IntelliJ IDEA (importa como proyecto Gradle) o usa:  gradle build
-   (si no tienes gradlew, copia gradlew, gradlew.bat y la carpeta gradle/ del "fabric-example-mod").
-2) El .jar queda en build/libs/. Necesita Fabric API.
-3) En el juego: huevos "T-Rex" y "Jenny" en la pestaña de huevos, o /summon omnimod:trex  /summon omnimod:jenny
-4) Dale un item con clic derecho para ponerlo en la boca del T-Rex (o en la mano de Jenny).
-   Agachado + mano vacia = recuperarlo.
-5) Cambia la skin de Jenny: reemplaza src/main/resources/assets/omnimod/textures/entity/jenny.png (64x64, brazos normales de 4 px).
+Formas: T-Rex, Jenny y skins de alien (Heatblast, Diamondhead, Four Arms, XLR8, Upgrade, Wildmutt).
+
+CONTROLES (editables en Opciones > Controles > Omni Mod)
+- G: levantar/bajar el reloj 3D en tu brazo izquierdo (1ra persona)
+- Flechas izq/der: girar el dial.  Enter: presionar el dial y transformarte (HUMANO = volver a normal)
+- Shift derecho: menu en pantalla (sirve con toque/raton)
+
+SERVIDORES
+- Con el mod en el servidor (y Fabric API): todos los que tengan el mod te ven transformado.
+- Servidor SIN el mod: la transformacion se aplica solo en tu cliente (tu te ves, los demas no). No se desconecta.
+- El servidor necesita: este .jar + Fabric API.  El CI (server-test.yml) arranca un servidor de prueba y guarda el log en la rama "serverlog".
+
+T-REX con espada: clic derecho con un item para ponerlo en la boca. La hoja queda de lado y el golpe es con el filo.
+Agachado + mano vacia = recuperarlo.  Jenny: el item va en su mano.
+Skin de Jenny: src/main/resources/assets/omnimod/textures/entity/jenny.png (64x64, brazos normales).
+Skins de alien: src/main/resources/assets/omnimod/textures/skin/<alien>.png (64x64, brazos anchos).
+
+COMPILAR: gradle build  (o sube a GitHub: el workflow build.yml compila y publica el .jar en Releases).

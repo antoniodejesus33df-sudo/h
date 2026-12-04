@@ -112,9 +112,32 @@ public class TRexModel extends EntityModel<TRexRenderState> {
         armR.pitch = 0.5f + MathHelper.sin(t * 0.09f) * 0.06f;
         armL.pitch = 0.5f + MathHelper.sin(t * 0.09f + 1f) * 0.06f;
 
-        // Ataque: levanta la cabeza abriendo la boca, y azota hacia abajo con el ítem.
         float p = s.attackProgress;
-        if (p > 0f) {
+        if (p > 0f && s.holdingItem) {
+            // Con espada en la boca: golpe DE LADO. La hoja sale hacia la derecha; la cabeza se echa
+            // atras y barre hacia adelante y a la izquierda, con el filo por delante.
+            float yaw, twist, lunge;
+            if (p < 0.30f) {                       // preparar (hoja hacia atras)
+                float k = smooth(p / 0.30f);
+                yaw = MathHelper.lerp(k, 0f, 0.95f);
+                twist = MathHelper.lerp(k, 0f, 0.35f);
+                lunge = MathHelper.lerp(k, 0f, -0.06f);
+            } else if (p < 0.60f) {                // barrido (el golpe cae aqui, ~55%)
+                float k = smooth((p - 0.30f) / 0.30f);
+                yaw = MathHelper.lerp(k, 0.95f, -1.45f);
+                twist = MathHelper.lerp(k, 0.35f, -0.5f);
+                lunge = MathHelper.lerp(k, -0.06f, 0.18f);
+            } else {                               // recuperar
+                float k = smooth((p - 0.60f) / 0.40f);
+                yaw = MathHelper.lerp(k, -1.45f, 0f);
+                twist = MathHelper.lerp(k, -0.5f, 0f);
+                lunge = MathHelper.lerp(k, 0.18f, 0f);
+            }
+            head.yaw += yaw;
+            body.yaw += twist;
+            body.pitch += lunge;
+        } else if (p > 0f) {
+            // Sin item: mordisco (levanta la cabeza abriendo la boca y azota hacia abajo).
             float pitch, jawOpen, lunge;
             if (p < 0.35f) {
                 float k = smooth(p / 0.35f);
@@ -144,6 +167,6 @@ public class TRexModel extends EntityModel<TRexRenderState> {
         body.rotate(m);
         head.rotate(m);
         jaw.rotate(m);
-        m.translate(0f, 1.5f / 16f, -10f / 16f);
+        m.translate(0f, 0.5f / 16f, -13f / 16f);
     }
 }

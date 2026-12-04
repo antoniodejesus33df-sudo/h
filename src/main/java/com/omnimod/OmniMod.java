@@ -20,7 +20,6 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 
 import java.util.Map;
@@ -66,10 +65,8 @@ public class OmniMod implements ModInitializer {
             for (Map.Entry<UUID, Integer> e : TransformManager.STATE.entrySet())
                 sender.sendPacket(new TransformS2C(e.getKey(), e.getValue()));
         });
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
-            ServerPlayerEntity p = handler.player;
-            TransformManager.set(p, 0);
-        });
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
+                TransformManager.clear(handler.player));
         ServerPlayerEvents.AFTER_RESPAWN.register((oldP, newP, alive) ->
                 TransformManager.applyAttributes(newP, TransformManager.get(newP.getUuid())));
     }

@@ -9,13 +9,23 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
 
 public class OmniModClient implements ClientModInitializer {
-    /** Configurable en Opciones > Controles > Omni Mod. Por defecto: Shift derecho. */
+    private static final String CATEGORY = "category.omnimod";
+
+    /** Menu en pantalla (tactil/raton). Por defecto: Shift derecho. */
     public static KeyBinding OPEN_KEY;
+    /** Reloj 3D en el brazo: G levanta/baja, flechas giran el dial, Enter transforma. */
+    private static KeyBinding watchKey, previousKey, nextKey, transformKey;
+
+    private static KeyBinding key(String name, int code) {
+        return KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.omnimod." + name, InputUtil.Type.KEYSYM, code, CATEGORY));
+    }
 
     @Override
     public void onInitializeClient() {
@@ -24,18 +34,31 @@ public class OmniModClient implements ClientModInitializer {
         EntityRendererRegistry.register(OmniMod.TREX, TRexRenderer::new);
         EntityRendererRegistry.register(OmniMod.JENNY, JennyRenderer::new);
 
-        OPEN_KEY = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.omnimod.omnitrix", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "category.omnimod"));
+        OPEN_KEY = key("omnitrix", GLFW.GLFW_KEY_RIGHT_SHIFT);
+        watchKey = key("watch", GLFW.GLFW_KEY_G);
+        previousKey = key("previous", GLFW.GLFW_KEY_LEFT);
+        nextKey = key("next", GLFW.GLFW_KEY_RIGHT);
+        transformKey = key("transform", GLFW.GLFW_KEY_ENTER);
 
         ClientTickEvents.END_CLIENT_TICK.register(c -> {
-            while (OPEN_KEY.wasPressed()) {
-                if (c.player != null && c.currentScreen == null) c.setScreen(new OmnitrixScreen());
-            }
+            boolean ingame = c.player != null && c.world != null;
+            boolean free = ingame && c.currentScreen == null;
+            while (OPEN_KEY.wasPressed()) if (free) c.setScreen(new OmnitrixScreen());
+            while (watchKey.wasPressed()) if (free) OmnitrixState.toggle();
+            while (previousKey.wasPressed()) if (free) OmnitrixState.select(-1);
+            while (nextKey.wasPressed()) if (free) OmnitrixState.select(1);
+            while (transformKey.wasPressed()) if (free) OmnitrixState.confirm();
+            OmnitrixState.tick(c);   // se resetea solo si no hay mundo
             ClientTransforms.tick(c);
         });
 
+        HudRenderCallback.EVENT.register(OmnitrixOverlay::render);
+
         ClientPlayNetworking.registerGlobalReceiver(TransformS2C.ID,
                 (payload, context) -> ClientTransforms.set(payload.uuid(), payload.id()));
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientTransforms.clear());
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            ClientTransforms.clear();
+            OmnitrixState.reset();
+        });
     }
 }

@@ -56,8 +56,8 @@ public class JennyModel<S extends BipedEntityRenderState> extends BipedEntityMod
 
     public void applyPhysics(float by, float bs, float hp, float hr) {
         breasts.pivotY = 2.5f + by;
-        breasts.pitch = by * 0.12f;
-        breasts.roll = bs * 0.10f;
+        breasts.pitch = by * 0.07f;
+        breasts.roll = bs * 0.06f;
         hair.pitch = 0.15f + hp;
         hair.roll = hr;
     }

@@ -33,10 +33,10 @@ public class JennyPhysics {
         float fwd = (float) (-dx * MathHelper.sin(yaw) + dz * MathHelper.cos(yaw));
         float side = (float) (dx * MathHelper.cos(yaw) + dz * MathHelper.sin(yaw));
         float sp = e.limbAnimator.getSpeed();
-        float walkBob = -Math.abs(MathHelper.cos(e.limbAnimator.getPos() * 0.6662f)) * sp * 0.9f;
+        float walkBob = -Math.abs(MathHelper.cos(e.limbAnimator.getPos() * 0.6662f)) * sp * 0.35f;
 
-        breastY.step(walkBob, 0.30f, 0.70f, -accY * 7f, 1.6f);
-        breastSway.step(0f, 0.30f, 0.70f, -side * 1.2f, 1.2f);
+        breastY.step(walkBob, 0.24f, 0.80f, -accY * 2.2f, 0.6f);
+        breastSway.step(0f, 0.24f, 0.80f, -side * 0.5f, 0.5f);
         hairPitch.step(MathHelper.clamp(fwd * 3f, -0.5f, 0.9f) + 0.1f * (float) Math.max(0, -dy * 4), 0.12f, 0.82f, 0f, 1.0f);
         hairRoll.step(MathHelper.clamp(side * 3f, -0.6f, 0.6f), 0.12f, 0.82f, 0f, 0.7f);
     }

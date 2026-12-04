@@ -3,8 +3,6 @@ package com.omnimod.client;
 import com.omnimod.OmniMod;
 import com.omnimod.JennyEntity;
 import com.omnimod.TRexEntity;
-import com.omnimod.net.TransformC2S;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -22,11 +20,10 @@ import net.minecraft.util.math.RotationAxis;
 public class OmnitrixScreen extends Screen {
     private static final Identifier WATCH = Identifier.of(OmniMod.MOD_ID, "textures/gui/omnitrix.png");
     private static final int OPEN_TICKS = 10, CLOSE_TICKS = 8;
-    private static final String[] NAMES = {"Humano", "T-Rex", "Jenny"};
-    private static int selected = 0;
+    private int selected;
 
     private int ticks, closeTicks = -1, flash = -1;
-    private final LivingEntity[] previews = new LivingEntity[3];
+    private final LivingEntity[] previews = new LivingEntity[OmnitrixState.ALIENS.size()];
 
     // zonas clicables (se recalculan en cada frame)
     private int ax, ay, bxL, bxR, rr;
@@ -36,6 +33,7 @@ public class OmnitrixScreen extends Screen {
     @Override
     protected void init() {
         MinecraftClient c = MinecraftClient.getInstance();
+        selected = OmnitrixState.index();
         previews[0] = c.player;
         previews[1] = new TRexEntity(OmniMod.TREX, c.world);
         previews[2] = new JennyEntity(OmniMod.JENNY, c.world);
@@ -60,13 +58,14 @@ public class OmnitrixScreen extends Screen {
     }
 
     private void cycle(int dir) {
-        selected = Math.floorMod(selected + dir, NAMES.length);
+        selected = Math.floorMod(selected + dir, OmnitrixState.ALIENS.size());
+        OmnitrixState.setIndex(selected);
         MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.2f));
     }
 
     private void confirm() {
         if (flash >= 0 || closeTicks >= 0) return;
-        ClientPlayNetworking.send(new TransformC2S(selected));
+        OmnitrixState.requestTransform(selected);
         flash = 0;
         MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.master(SoundEvents.BLOCK_BEACON_ACTIVATE, 1.4f));
     }
@@ -105,7 +104,9 @@ public class OmnitrixScreen extends Screen {
         disc(ctx, cx, cy, r, 0xCC0C5A1C);
         disc(ctx, cx, cy, (int) (r * 0.93f), 0x9900FF55);
         LivingEntity e = previews[selected];
-        if (e != null) {
+        if (e == null) {
+            hourglass(ctx, cx, cy, (int) (r * 0.55f), 0xFF000000 | OmnitrixState.ALIENS.get(selected).rgb());
+        } else {
             float hgt = Math.max(e.getHeight(), 0.5f);
             int size = (int) (r * 1.55f / hgt);
             float fakeMouse = cx + (float) Math.sin((mc.player.age + delta) * 0.06f) * 70f;
@@ -121,7 +122,7 @@ public class OmnitrixScreen extends Screen {
         arrow(ctx, bxR, cy, aSize, false, hr ? 0xFFE8FFE8 : 0xFF3CFF6A);
 
         // Nombre
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(NAMES[selected]), cx, cy + sz / 2 + 4, 0xFF7CFF7C);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(OmnitrixState.ALIENS.get(selected).name()), cx, cy + sz / 2 + 4, 0xFF7CFF7C);
 
         // Flash de transformación
         if (flash >= 0) {
@@ -138,6 +139,13 @@ public class OmnitrixScreen extends Screen {
     private void disc(DrawContext ctx, int cx, int cy, int r, int color) {
         for (int dy = -r; dy <= r; dy++) {
             int half = (int) Math.sqrt((double) r * r - (double) dy * dy);
+            ctx.fill(cx - half, cy + dy, cx + half, cy + dy + 1, color);
+        }
+    }
+
+    private void hourglass(DrawContext ctx, int cx, int cy, int h, int color) {
+        for (int dy = -h; dy <= h; dy++) {
+            int half = Math.max(1, (int) (h * 0.8f * Math.abs(dy) / h));
             ctx.fill(cx - half, cy + dy, cx + half, cy + dy + 1, color);
         }
     }
