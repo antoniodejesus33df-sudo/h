@@ -1,6 +1,8 @@
 {
   "entity.omnimod.trex": "T-Rex",
   "entity.omnimod.jenny": "Jenny",
-  "item.omnimod.trex_spawn_egg": "T-Rex Huevo generador",
-  "item.omnimod.jenny_spawn_egg": "Jenny Huevo generador"
+  "item.omnimod.trex_spawn_egg": "Huevo generador de T-Rex",
+  "item.omnimod.jenny_spawn_egg": "Huevo generador de Jenny",
+  "key.omnimod.omnitrix": "Abrir Omnitrix",
+  "category.omnimod": "Omni Mod"
 }

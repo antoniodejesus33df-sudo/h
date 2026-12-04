@@ -2,5 +2,7 @@
   "entity.omnimod.trex": "T-Rex",
   "entity.omnimod.jenny": "Jenny",
   "item.omnimod.trex_spawn_egg": "T-Rex Spawn Egg",
-  "item.omnimod.jenny_spawn_egg": "Jenny Spawn Egg"
+  "item.omnimod.jenny_spawn_egg": "Jenny Spawn Egg",
+  "key.omnimod.omnitrix": "Open Omnitrix",
+  "category.omnimod": "Omni Mod"
 }

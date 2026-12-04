@@ -5,10 +5,11 @@ import net.minecraft.client.model.*;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
+import net.minecraft.client.render.entity.state.BipedEntityRenderState;
 import net.minecraft.util.Identifier;
 
-/** Modelo de jugador (brazos normales (4 px)) con animaciones de biped + pecho y pelo con físicas. */
-public class JennyModel extends BipedEntityModel<JennyRenderState> {
+/** Modelo de jugador (brazos normales) con animaciones de biped + pecho y pelo con físicas. */
+public class JennyModel<S extends BipedEntityRenderState> extends BipedEntityModel<S> {
     public static final EntityModelLayer LAYER = new EntityModelLayer(Identifier.of(OmniMod.MOD_ID, "jenny"), "main");
 
     private final ModelPart root;
@@ -40,9 +41,8 @@ public class JennyModel extends BipedEntityModel<JennyRenderState> {
     }
 
     @Override
-    public void setAngles(JennyRenderState s) {
+    public void setAngles(S s) {
         super.setAngles(s);
-        // Capas exteriores del skin siguen a sus miembros (si no son hijas de ellos).
         follow("left_sleeve", leftArm);
         follow("right_sleeve", rightArm);
         follow("left_pants", leftLeg);
@@ -50,12 +50,15 @@ public class JennyModel extends BipedEntityModel<JennyRenderState> {
         follow("jacket", body);
         if (root.hasChild("ear")) root.getChild("ear").visible = false;
         if (root.hasChild("cloak")) root.getChild("cloak").visible = false;
+        if (s instanceof JennyRenderState j) applyPhysics(j.breastY, j.breastSway, j.hairPitch, j.hairRoll);
+        else applyPhysics(0, 0, 0, 0);
+    }
 
-        // Físicas
-        breasts.pivotY = 2.5f + s.breastY;
-        breasts.pitch = s.breastY * 0.12f;
-        breasts.roll = s.breastSway * 0.10f;
-        hair.pitch = 0.15f + s.hairPitch;
-        hair.roll = s.hairRoll;
+    public void applyPhysics(float by, float bs, float hp, float hr) {
+        breasts.pivotY = 2.5f + by;
+        breasts.pitch = by * 0.12f;
+        breasts.roll = bs * 0.10f;
+        hair.pitch = 0.15f + hp;
+        hair.roll = hr;
     }
 }

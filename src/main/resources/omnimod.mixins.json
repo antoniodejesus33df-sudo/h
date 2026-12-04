@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.omnimod.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "LivingEntityRendererMixin",
+    "PlayerEntityRendererMixin",
+    "PlayerRenderStateMixin",
+    "HeldItemRendererMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}
