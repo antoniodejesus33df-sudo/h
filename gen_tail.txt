@@ -1,0 +1,17 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.12/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Fabric Loom: 1.9.2
+:remapping 50 mods from modImplementation (java-api)
+
+> Task :validateAccessWidener NO-SOURCE
+
+> Task :genSourcesWithVineflower
+Decompile cache stats: 0 hits, 5744 misses
+
+> Task :genSources
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796351049842.json
+
+BUILD SUCCESSFUL in 1m 10s
+1 actionable task: 1 executed
