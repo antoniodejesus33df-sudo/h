@@ -16,9 +16,10 @@ jobs:
         with:
           name: portraitrec
           path: build/libs/*.jar
-      - name: Publicar en Releases
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: latest
-          name: Portrait Recorder (ultima version)
-          files: build/libs/portraitrec-*.jar
+      - name: Publicar release
+        run: |
+          JAR=$(ls build/libs/*.jar | grep -v -e sources -e dev | head -1)
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest "$JAR" --title "Portrait Recorder (ultima version)" --notes "Descarga el .jar y ponlo en la carpeta mods."
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
